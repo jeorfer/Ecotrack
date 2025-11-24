@@ -1,93 +1,73 @@
-import React, {useState, useMemo} from 'react';
-<option>Incidentes</option>
-<option>Residuos</option>
-</select>
-<div className="flex gap-2">
-<button className="px-4 py-2 rounded border">Preview</button>
-<button className="px-4 py-2 rounded bg-green-600 text-white">Descargar</button>
-</div>
-</div>
-</div>
-)}
-</section>
-</main>
+import React, { useState, useMemo, useEffect } from "react";
+import { motion } from "framer-motion";
+import {
+MapPin,
+BarChart2,
+Settings,
+List,
+Download,
+User,
+Trash2,
+CheckCircle,
+Search,
+} from "lucide-react";
 
 
-<footer className="text-center py-4 text-xs text-slate-500">eco-Track • prototipo generado — ajustes según Figma</footer>
-</div>
-);
-}
-
-
-/* ---------- Helper components ---------- */
-
-
-function StatCard({title, value}){
-return (
-<div className="bg-white p-4 rounded-lg shadow-sm flex items-center justify-between">
-<div>
-<div className="text-xs text-slate-500">{title}</div>
-<div className="text-2xl font-bold">{value}</div>
-</div>
-<div className="text-3xl text-slate-300">✓</div>
-</div>
-);
-}
-
-
-function SiteCard({site}){
-return (
-<div className="bg-white p-4 rounded-lg shadow-sm flex">
-<div className="w-16 h-16 rounded-md bg-slate-100 flex items-center justify-center mr-4">🌳</div>
-<div className="flex-1">
-<div className="flex items-center justify-between">
-<div>
-<div className="font-semibold">{site.name}</div>
-<div className="text-xs text-slate-500">{site.city} • {site.type}</div>
-</div>
-<div className="text-sm text-green-600 font-medium">{site.status}</div>
-</div>
-<div className="mt-2 text-xs text-slate-600">{site.description}</div>
-</div>
-</div>
-);
-}
-
-
-function AddSiteForm({onAdd}){
-const [form, setForm] = useState({name:'', city:'', type:'Parque', description:''});
-return (
-<form onSubmit={e=>{e.preventDefault(); onAdd(form); setForm({name:'', city:'', type:'Parque', description:''})}} className="mt-3 space-y-2">
-<input value={form.name} onChange={e=>setForm({...form, name:e.target.value})} placeholder="Nombre" className="w-full border rounded px-2 py-2" />
-<input value={form.city} onChange={e=>setForm({...form, city:e.target.value})} placeholder="Ciudad" className="w-full border rounded px-2 py-2" />
-<select value={form.type} onChange={e=>setForm({...form, type:e.target.value})} className="w-full border rounded px-2 py-2">
-<option>Parque</option>
-<option>Punto de reciclaje</option>
-<option>Vertedero</option>
-</select>
-<textarea value={form.description} onChange={e=>setForm({...form, description:e.target.value})} placeholder="Descripción" className="w-full border rounded px-2 py-2 text-sm" />
-<div className="flex justify-end">
-<button type="submit" className="px-4 py-2 rounded bg-green-600 text-white">Agregar</button>
-</div>
-</form>
-);
-}
-
-
-/* ---------- Mock data ---------- */
-function mockSites(){
-return [
-{ id:1, name:'Parque Central', city:'Neiva', type:'Parque', status:'Activo', description:'Zona con 3 puntos de reciclaje y jornadas mensuales.'},
-{ id:2, name:'Punto Verde - Barrio San José', city:'Bogotá', type:'Punto de reciclaje', status:'Activo', description:'Voluntarios locales coordinan recolección.'},
-{ id:3, name:'Vertedero El Alto', city:'Medellín', type:'Vertedero', status:'Necesita revisión', description:'Se reportaron desbordes durante lluvias.'},
+// --- Mock dataset ---
+const initialSites = [
+{ id: 1, name: "Parque Central", type: "Recolección", status: "Activo", co2Saved: 12.4, date: "2025-11-01" },
+{ id: 2, name: "Barrio Norte", type: "Reciclaje", status: "Activo", co2Saved: 8.2, date: "2025-11-05" },
+{ id: 3, name: "Río Verde", type: "Educación", status: "Inactivo", co2Saved: 0.0, date: "2025-10-20" },
+{ id: 4, name: "Estación Sur", type: "Recolección", status: "Activo", co2Saved: 5.6, date: "2025-11-12" },
+{ id: 5, name: "Plaza Alta", type: "Reciclaje", status: "Activo", co2Saved: 3.1, date: "2025-11-15" },
 ];
+
+
+function formatNumber(n) {
+return Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
 
-function mockActivity(){
-return [
-{ title:'Recolección en Parque Central', detail:'12/11/2025 — 250 kg recolectados.'},
-{ title:'Reporte enviado: Vertedero El Alto', detail:'10/11/2025 — solicitud de inspección.'},
-{ title:'Nueva ubicación añadida', detail:'08/11/2025 — Punto Verde - Barrio San José.'},
-];
+function Sidebar({ onNavigate, active }) {
+return (
+<aside className="w-72 bg-white/90 backdrop-blur-lg border-r border-gray-200 p-4 flex flex-col gap-6">
+<div className="flex items-center gap-3">
+<div className="bg-green-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">ET</div>
+<div>
+<div className="font-semibold">EcoTrack</div>
+<div className="text-xs text-gray-500">Gestión ambiental</div>
+</div>
+</div>
+
+
+<nav className="flex-1">
+<ul className="space-y-1">
+<li>
+<button onClick={() => onNavigate("dashboard")} className={`w-full text-left p-2 rounded-md flex items-center gap-3 ${active==='dashboard' ? 'bg-green-50 text-green-800' : 'text-gray-700 hover:bg-gray-50'}`}>
+<BarChart2 size={16} /> Dashboard
+</button>
+</li>
+<li>
+<button onClick={() => onNavigate("map")} className={`w-full text-left p-2 rounded-md flex items-center gap-3 ${active==='map' ? 'bg-green-50 text-green-800' : 'text-gray-700 hover:bg-gray-50'}`}>
+<MapPin size={16} /> Mapa
+</button>
+</li>
+<li>
+<button onClick={() => onNavigate("reports")} className={`w-full text-left p-2 rounded-md flex items-center gap-3 ${active==='reports' ? 'bg-green-50 text-green-800' : 'text-gray-700 hover:bg-gray-50'}`}>
+<Download size={16} /> Reportes
+</button>
+</li>
+<li>
+<button onClick={() => onNavigate("settings")} className={`w-full text-left p-2 rounded-md flex items-center gap-3 ${active==='settings' ? 'bg-green-50 text-green-800' : 'text-gray-700 hover:bg-gray-50'}`}>
+<Settings size={16} /> Ajustes
+</button>
+</li>
+</ul>
+</nav>
+
+
+<div className="text-xs text-gray-500">Versión prototipo · 1.0</div>
+</aside>
+);
 }
+
